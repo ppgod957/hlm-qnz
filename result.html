@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>答题结果</title>
+<style>
+body{font-family:"微软雅黑";text-align:center;padding:40px}
+.box{display:inline-block;padding:30px;background:#fff;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,.1)}
+button{padding:10px 30px;margin-top:20px;font-size:16px;border:none;background:#4CAF50;color:#fff;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>🎉 答题完成</h2>
+<p id="r"></p>
+<button onclick="location.href='index.html'">返回首页</button>
+</div>
+
+<script>
+const r=JSON.parse(localStorage.getItem("hlm_user"));
+document.getElementById("r").innerHTML=
+"提交成功！<br>教师端可查看你的成绩。";
+</script>
+</body>
+</html>

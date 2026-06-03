@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>《红楼梦》阅读检测</title>
+<style>
+body{font-family:"微软雅黑";background:#f5f7fa}
+.container{width:380px;margin:80px auto;background:#fff;padding:30px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,.1)}
+input,select{width:100%;height:38px;margin:10px 0;font-size:16px}
+button{width:100%;height:42px;background:#4CAF50;color:#fff;border:none;border-radius:8px;font-size:18px;cursor:pointer}
+button:disabled{background:#bbb;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2 style="text-align:center">《红楼梦》1–20回阅读检测</h2>
+
+<select id="cls">
+<option value="">请选择班级</option>
+<option>501</option><option>502</option><option>503</option>
+<option>504</option><option>505</option><option>506</option><option>507</option>
+</select>
+
+<input id="name" placeholder="请输入姓名">
+<input id="id" placeholder="请输入学号">
+
+<button id="start" disabled onclick="start()">开始答题</button>
+</div>
+
+<script>
+const cls=document.getElementById("cls"),
+      name=document.getElementById("name"),
+      id=document.getElementById("id"),
+      btn=document.getElementById("start");
+
+function check(){btn.disabled=!(cls.value&&name.value&&id.value)}
+cls.onchange=name.oninput=id.oninput=check;
+
+function start(){
+  localStorage.setItem("hlm_user",JSON.stringify({
+    cls:cls.value,name:name.value,id:id.value
+  }));
+  location.href="quiz.html";
+}
+</script>
+</body>
+</html>

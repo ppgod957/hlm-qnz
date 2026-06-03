@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>教师端排行榜</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<style>
+body{font-family:"微软雅黑";padding:20px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+th{background:#f0f0f0}
+button{padding:8px 20px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<h2>📊 《红楼梦》阅读检测排行榜</h2>
+<button onclick="load()">刷新数据</button>
+
+<table>
+<tr>
+<th>排名</th><th>班级</th><th>姓名</th><th>学号</th>
+<th>正确率</th><th>用时(秒)</th><th>最长连对</th>
+</tr>
+<tbody id="tb"></tbody>
+</table>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAsPEH4_Db1NoPe5VqMHvUbhUv4AkFvhFg",
+  authDomain: "hhkk-505fa.firebaseapp.com",
+  projectId: "hhkk-505fa"
+});
+const db=firebase.firestore();
+
+function load(){
+  db.collection("hlm").orderBy("correct","desc").orderBy("time","asc").get().then(snap=>{
+    let html="";let i=0;
+    snap.forEach(doc=>{
+      const d=doc.data();
+      i++;
+      html+=`<tr>
+        <td>${i}</td>
+        <td>${d.cls}</td>
+        <td>${d.name}</td>
+        <td>${d.id}</td>
+        <td>${d.correct}/${d.total}</td>
+        <td>${d.time}</td>
+        <td>${d.maxStreak}</td>
+      </tr>`;
+    });
+    document.getElementById("tb").innerHTML=html;
+  });
+}
+load();
+</script>
+</body>
+</html>

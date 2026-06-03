@@ -2,29 +2,204 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>答题中</title>
+<title>红楼梦阅读检测</title>
+<!-- 引入古风字体 -->
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
 <style>
-body{font-family:"微软雅黑";padding:20px}
-.top{display:flex;justify-content:space-between;font-size:18px}
-.q{margin-top:30px;font-size:20px}
-.opt button{display:block;width:100%;margin:10px 0;padding:12px;font-size:16px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer}
-.opt button:hover{background:#eef}
-.fb{margin-top:15px;font-size:18px}
+    :root {
+        --paper-color: #f4ecd8; /* 宣纸色 */
+        --ink-color: #3a2615; /* 墨色 */
+        --red-color: #c0392b; /* 朱砂红 */
+        --border-color: #8b7355; /* 古铜色 */
+    }
+
+    body {
+        font-family: 'Noto Serif SC', serif;
+        background-color: #e8d8b6;
+        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%238b7355' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0 0v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zm0 0v-4H4v4H0v2h4v4h2v-4h4v-2H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        color: var(--ink-color);
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 800px;
+        background: var(--paper-color);
+        border: 2px solid var(--border-color);
+        box-shadow: 5px 5px 15px rgba(0,0,0,0.2), inset 0 0 20px rgba(139, 115, 85, 0.1);
+        padding: 30px 40px;
+        margin-top: 20px;
+        position: relative;
+    }
+
+    /* 古典边框装饰 */
+    .container::before {
+        content: '';
+        position: absolute;
+        top: 10px; left: 10px; right: 10px; bottom: 10px;
+        border: 1px solid var(--border-color);
+        pointer-events: none;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-family: 'Ma Shan Zheng', cursive;
+    }
+
+    .header h1 {
+        font-size: 28px;
+        color: var(--red-color);
+        margin: 0;
+    }
+
+    .timer {
+        font-size: 20px;
+        background: #fff;
+        padding: 5px 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+    }
+
+    .question-box {
+        margin-bottom: 25px;
+    }
+
+    .question-number {
+        font-size: 18px;
+        color: var(--red-color);
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+
+    .question-text {
+        font-size: 22px;
+        line-height: 1.6;
+    }
+
+    .options button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 15px;
+        margin-bottom: 12px;
+        font-size: 18px;
+        font-family: 'Noto Serif SC', serif;
+        background: #fffefa;
+        border: 1.5px solid var(--border-color);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .options button:hover {
+        background-color: #fef5e7;
+        border-color: var(--red-color);
+        transform: translateX(5px);
+    }
+
+    .options button.selected {
+        background-color: #fdebd0;
+        border-color: var(--red-color);
+        font-weight: bold;
+    }
+
+    /* 解析区域 */
+    .explanation-box {
+        background: #fef9e7;
+        border-left: 5px solid var(--red-color);
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 0 8px 8px 0;
+        display: none; /* 默认隐藏 */
+        animation: fadeIn 0.5s ease;
+    }
+
+    .explanation-box h3 {
+        margin: 0 0 10px 0;
+        color: var(--red-color);
+        font-family: 'Ma Shan Zheng', cursive;
+    }
+
+    .explanation-box p {
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    /* 底部按钮 */
+    .footer {
+        text-align: center;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    #nextBtn {
+        font-family: 'Ma Shan Zheng', cursive;
+        font-size: 22px;
+        padding: 12px 50px;
+        background-color: var(--red-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 0 #922b21;
+    }
+
+    #nextBtn:hover {
+        background-color: #a93226;
+        transform: translateY(-2px);
+    }
+
+    #nextBtn:disabled {
+        background-color: #bdc3c7;
+        box-shadow: none;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 </style>
 </head>
 <body>
 
-<div class="top">
-<div>第 <span id="no"></span> / 40 题</div>
-<div>⏱ <span id="time">0</span> 秒</div>
-</div>
+<div class="container">
+    <div class="header">
+        <h1>红楼梦 1-20 回检测</h1>
+        <div class="timer">⏱ <span id="time">0</span> 秒</div>
+    </div>
 
-<div class="q" id="q"></div>
-<div class="opt" id="opts"></div>
-<div class="fb" id="fb"></div>
+    <div class="question-box">
+        <div class="question-number">第 <span id="qNum">1</span> / 40 题</div>
+        <div class="question-text" id="qText"></div>
+    </div>
+
+    <div class="options" id="opts"></div>
+
+    <div class="explanation-box" id="expBox">
+        <h3>📜 名师解析</h3>
+        <p id="expText"></p>
+    </div>
+
+    <div class="footer">
+        <button id="nextBtn" onclick="nextQuestion()" disabled>下一题</button>
+    </div>
+</div>
 
 <script src="data.js"></script>
 <script>
@@ -36,57 +211,108 @@ firebase.initializeApp({
 });
 const db = firebase.firestore();
 
-let idx=0,correct=0,streak=0,maxStreak=0;
-const start=Date.now();
+let idx = 0, correct = 0, streak = 0, maxStreak = 0;
+let startTime = Date.now();
+let timerInterval;
 
-setInterval(()=>{
-  document.getElementById("time").innerText=Math.floor((Date.now()-start)/1000);
-},1000);
-
-function show(){
-  const q=questions[idx];
-  document.getElementById("no").innerText=idx+1;
-  document.getElementById("q").innerText=(idx+1)+". "+q.text;
-  document.getElementById("opts").innerHTML="";
-  document.getElementById("fb").innerText="";
-
-  q.options.forEach((o,i)=>{
-    const b=document.createElement("button");
-    b.innerText=o;
-    b.onclick=()=>check(i);
-    document.getElementById("opts").appendChild(b);
-  });
-}
-show();
-
-function check(i){
-  const q=questions[idx];
-  if(i===q.answer){
-    document.getElementById("fb").innerText="✅ 回答正确！";
-    correct++;streak++;
-    if(streak>maxStreak)maxStreak=streak;
-  }else{
-    document.getElementById("fb").innerText="❌ 正确答案："+q.options[q.answer];
-    streak=0;
-  }
-  setTimeout(()=>{idx++;idx<questions.length?show():finish();},1200);
+// 启动计时器
+function startTimer() {
+    timerInterval = setInterval(() => {
+        document.getElementById("time").innerText = Math.floor((Date.now() - startTime) / 1000);
+    }, 1000);
 }
 
-function finish(){
-  const u=JSON.parse(localStorage.getItem("hlm_user"));
-  const record={
-    cls:u.cls,
-    name:u.name,
-    id:u.id,
-    time:Math.floor((Date.now()-start)/1000),
-    correct,
-    total:questions.length,
-    maxStreak,
-    ts:Date.now()
-  };
-  db.collection("hlm").add(record);
-  location.href="result.html";
+// 显示题目
+function showQuestion() {
+    const q = questions[idx];
+    document.getElementById("qNum").innerText = idx + 1;
+    document.getElementById("qText").innerText = q.text;
+    document.getElementById("expBox").style.display = "none"; // 隐藏解析
+    document.getElementById("nextBtn").disabled = true; // 禁用下一题按钮
+
+    const optsDiv = document.getElementById("opts");
+    optsDiv.innerHTML = "";
+    
+    q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = () => selectAnswer(i, btn);
+        optsDiv.appendChild(btn);
+    });
 }
+
+// 选择答案
+function selectAnswer(i, btn) {
+    // 防止重复点击
+    const optsDiv = document.getElementById("opts");
+    optsDiv.querySelectorAll('button').forEach(b => {
+        b.disabled = true;
+        b.style.cursor = 'default';
+    });
+
+    const q = questions[idx];
+    const expBox = document.getElementById("expBox");
+    const expText = document.getElementById("expText");
+    const nextBtn = document.getElementById("nextBtn");
+
+    // 标记选中
+    btn.classList.add('selected');
+
+    if (i === q.answer) {
+        btn.style.borderColor = '#27ae60'; // 绿色
+        btn.style.backgroundColor = '#eafaf1';
+        correct++;
+        streak++;
+        if (streak > maxStreak) maxStreak = streak;
+    } else {
+        btn.style.borderColor = '#c0392b'; // 红色
+        btn.style.backgroundColor = '#fdedec';
+        // 高亮正确答案
+        optsDiv.querySelectorAll('button')[q.answer].style.borderColor = '#27ae60';
+        optsDiv.querySelectorAll('button')[q.answer].style.backgroundColor = '#eafaf1';
+        streak = 0;
+    }
+
+    // 显示解析
+    expText.innerText = q.explanation;
+    expBox.style.display = "block";
+    
+    // 启用下一题按钮
+    nextBtn.disabled = false;
+}
+
+// 下一题
+function nextQuestion() {
+    idx++;
+    if (idx < questions.length) {
+        showQuestion();
+    } else {
+        finishQuiz();
+    }
+}
+
+// 结束答题
+function finishQuiz() {
+    clearInterval(timerInterval);
+    const u = JSON.parse(localStorage.getItem("hlm_user"));
+    const record = {
+        cls: u.cls,
+        name: u.name,
+        id: u.id,
+        time: Math.floor((Date.now() - startTime) / 1000),
+        correct,
+        total: questions.length,
+        maxStreak,
+        ts: Date.now()
+    };
+    db.collection("hlm").add(record).then(() => {
+        location.href = "result.html";
+    });
+}
+
+// 初始化
+startTimer();
+showQuestion();
 </script>
 </body>
 </html>
